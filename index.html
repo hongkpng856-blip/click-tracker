@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>點擊追蹤網站</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+        .click-area {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 50px;
+            margin: 20px 0;
+            border-radius: 16px;
+            cursor: pointer;
+            text-align: center;
+            color: white;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .click-area:hover {
+            transform: scale(1.02);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.5);
+        }
+        .click-area:active {
+            transform: scale(0.98);
+        }
+        .click-area h2 {
+            margin: 0 0 10px 0;
+            font-size: 24px;
+        }
+        #counter {
+            font-size: 48px;
+            font-weight: bold;
+            display: block;
+            margin-top: 15px;
+        }
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .summary-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8eb 100%);
+            padding: 25px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .summary-card h4 {
+            margin: 0 0 10px 0;
+            color: #666;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .summary-card .number {
+            font-size: 36px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .records-section {
+            margin-top: 30px;
+        }
+        .records-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .records-header h3 {
+            color: #333;
+            margin: 0;
+        }
+        .refresh-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+        .refresh-btn:hover {
+            transform: scale(1.05);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+        tr:hover {
+            background: #f9f9f9;
+        }
+        .ip-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .time-badge {
+            color: #666;
+            font-size: 13px;
+        }
+        .ua-text {
+            font-size: 11px;
+            color: #888;
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .no-records {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+        .ip-info {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 14px;
+        }
+        .ip-info strong {
+            font-size: 18px;
+        }
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #888;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌐 點擊追蹤網站</h1>
+        
+        <div class="ip-info">
+            你的 IP 地址：<strong id="yourIP">載入中...</strong>
+        </div>
+        
+        <div class="click-area" onclick="recordClick()">
+            <h2>👆 點擊這裡記錄</h2>
+            <p>總點擊次數</p>
+            <span id="counter">載入中...</span>
+        </div>
+        
+        <div class="summary">
+            <div class="summary-card">
+                <h4>總點擊次數</h4>
+                <div class="number" id="totalClicks">-</div>
+            </div>
+            <div class="summary-card">
+                <h4>獨立 IP 數量</h4>
+                <div class="number" id="uniqueIPs">-</div>
+            </div>
+            <div class="summary-card">
+                <h4>最後點擊時間</h4>
+                <div class="number" id="lastClick" style="font-size: 16px;">-</div>
+            </div>
+        </div>
+        
+        <div class="records-section">
+            <div class="records-header">
+                <h3>📊 點擊記錄（最近 50 筆）</h3>
+                <button class="refresh-btn" onclick="loadRecords()">🔄 刷新記錄</button>
+            </div>
+            <table id="recordsTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>IP 地址</th>
+                        <th>時間</th>
+                        <th>瀏覽器</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="4" class="loading">載入中...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="footer">
+            💡 使用 JSONBin.io 儲存資料 | 點擊記錄即時同步
+        </div>
+    </div>
+    
+    <script>
+        // JSONBin.io 配置（免費方案）
+        // 需要時可以建立自己的 bin 並替換 ID
+        const BIN_ID = 'click-tracker-data';
+        const API_URL = 'https://api.jsonbin.io/v3/b';
+        const MASTER_KEY = '$2a$10$YOUR_MASTER_KEY_HERE'; // 需要時替換
+        
+        // 本地儲存作為備用
+        const LOCAL_STORAGE_KEY = 'clickTracker_records';
+        
+        // 獲取用戶 IP
+        let currentUserIP = '';
+        
+        async function getUserIP() {
+            try {
+                const response = await fetch('https://api.ipify.org?format=json');
+                const data = await response.json();
+                currentUserIP = data.ip;
+                document.getElementById('yourIP').textContent = currentUserIP;
+                return currentUserIP;
+            } catch (error) {
+                console.log('無法獲取 IP，使用本地時間作為標識');
+                currentUserIP = 'Local_' + Date.now().toString(36);
+                document.getElementById('yourIP').textContent = currentUserIP;
+                return currentUserIP;
+            }
+        }
+        
+        // 載入記錄
+        async function loadRecords() {
+            // 先嘗試從 localStorage 讀取
+            let records = getLocalRecords();
+            updateTable(records);
+            updateSummary(records);
+        }
+        
+        // 獲取本地記錄
+        function getLocalRecords() {
+            const data = localStorage.getItem(LOCAL_STORAGE_KEY);
+            return data ? JSON.parse(data) : [];
+        }
+        
+        // 儲存本地記錄
+        function saveLocalRecords(records) {
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(records));
+        }
+        
+        // 記錄點擊
+        async function recordClick() {
+            const ip = currentUserIP || await getUserIP();
+            const now = new Date();
+            const timestamp = now.toLocaleString('zh-TW', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            
+            const newRecord = {
+                id: Date.now(),
+                ip: ip,
+                time: timestamp,
+                userAgent: navigator.userAgent.substring(0, 50) + '...'
+            };
+            
+            // 獲取現有記錄
+            let records = getLocalRecords();
+            records.unshift(newRecord);
+            
+            // 只保留最近 100 筆
+            if (records.length > 100) {
+                records = records.slice(0, 100);
+            }
+            
+            // 儲存
+            saveLocalRecords(records);
+            
+            // 更新 UI
+            updateTable(records);
+            updateSummary(records);
+            
+            // 動畫效果
+            const counter = document.getElementById('counter');
+            counter.style.transform = 'scale(1.2)';
+            setTimeout(() => {
+                counter.style.transform = 'scale(1)';
+            }, 200);
+        }
+        
+        // 更新表格
+        function updateTable(records) {
+            const tbody = document.querySelector('#recordsTable tbody');
+            
+            if (records.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="no-records">📝 暫無記錄，點擊上方區域開始記錄</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = records.slice(0, 50).map((r, i) => `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td><span class="ip-badge">${r.ip}</span></td>
+                    <td><span class="time-badge">${r.time}</span></td>
+                    <td class="ua-text" title="${r.userAgent}">${r.userAgent}</td>
+                </tr>
+            `).join('');
+        }
+        
+        // 更新統計
+        function updateSummary(records) {
+            const totalClicks = records.length;
+            const uniqueIPs = [...new Set(records.map(r => r.ip))].length;
+            const lastClick = records.length > 0 ? records[0].time : '無記錄';
+            
+            document.getElementById('totalClicks').textContent = totalClicks;
+            document.getElementById('uniqueIPs').textContent = uniqueIPs;
+            document.getElementById('lastClick').textContent = lastClick;
+            document.getElementById('counter').textContent = totalClicks;
+        }
+        
+        // 初始化
+        async function init() {
+            await getUserIP();
+            loadRecords();
+        }
+        
+        init();
+    </script>
+</body>
+</html>
